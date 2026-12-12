@@ -1,0 +1,49 @@
+﻿<mxfile host="app.diagrams.net" modified="2026-12-09T00:00:00.000Z" agent="draw.io" version="24.7.17">
+  <diagram id="erd" name="Phase4-ERD">
+    <mxGraphModel dx="1422" dy="794" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1600" pageHeight="900" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="city" value="CITY&#xa;PK city_id NUMBER(10)&#xa;UQ city_name VARCHAR2(50) NN" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="40" y="80" width="260" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="branch" value="BRANCH&#xa;PK branch_id NUMBER(10)&#xa;UQ branch_name VARCHAR2(20) NN&#xa;FK city_id NUMBER(10) NN" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="360" y="70" width="280" height="110" as="geometry"/>
+        </mxCell>
+        <mxCell id="cust" value="CUSTOMER_TYPE&#xa;PK customer_type_id NUMBER(10)&#xa;UQ customer_type_name VARCHAR2(30) NN" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="360" y="260" width="320" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="pay" value="PAYMENT_METHOD&#xa;PK payment_method_id NUMBER(10)&#xa;UQ payment_method_name VARCHAR2(30) NN" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="360" y="420" width="320" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="prod" value="PRODUCT_LINE&#xa;PK product_line_id NUMBER(10)&#xa;UQ product_line_name VARCHAR2(60) NN" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="1120" y="260" width="320" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="sale" value="SALE&#xa;PK sale_id VARCHAR2(20)&#xa;sale_date DATE NN CK range&#xa;sale_time VARCHAR2(8) NN CK fmt&#xa;FK branch_id NUMBER(10) NN&#xa;FK customer_type_id NUMBER(10) NN&#xa;gender VARCHAR2(10) NN CK IN&#xa;FK payment_method_id NUMBER(10) NULL&#xa;rating NUMBER(3,1) NN CK 0-10&#xa;sale_status VARCHAR2(12) NN DEFAULT CK&#xa;created_on DATE NN DEFAULT" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="740" y="110" width="320" height="250" as="geometry"/>
+        </mxCell>
+        <mxCell id="line" value="SALE_LINE&#xa;PK sale_line_id NUMBER(10)&#xa;FK sale_id VARCHAR2(20) NN&#xa;FK product_line_id NUMBER(10) NN&#xa;UQ (sale_id, product_line_id)&#xa;unit_price NUMBER(10,2) NN CK &gt;0&#xa;quantity NUMBER(10) NN CK &gt;0&#xa;tax_amount NUMBER(12,4) NN CK &gt;=0&#xa;sales_amount NUMBER(12,4) NN CK &gt;=0&#xa;cogs NUMBER(12,4) NN CK &gt;=0&#xa;gross_income NUMBER(12,4) NN CK &gt;=0" style="swimlane;fontStyle=1;childLayout=stackLayout;horizontal=1;startSize=30;rounded=0;" vertex="1" parent="1">
+          <mxGeometry x="740" y="430" width="340" height="240" as="geometry"/>
+        </mxCell>
+        <mxCell id="r1" value="1 to 0..* (NO ACTION)" style="endArrow=ERmany;startArrow=ERone;endFill=0;startFill=0;" edge="1" parent="1" source="city" target="branch">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r2" value="1 to 0..* (NO ACTION)" style="endArrow=ERmany;startArrow=ERone;endFill=0;startFill=0;" edge="1" parent="1" source="branch" target="sale">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r3" value="1 to 0..* (NO ACTION)" style="endArrow=ERmany;startArrow=ERone;endFill=0;startFill=0;" edge="1" parent="1" source="cust" target="sale">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r4" value="1 to 0..* (ON DELETE SET NULL)" style="endArrow=ERmany;startArrow=ERone;endFill=0;startFill=0;" edge="1" parent="1" source="pay" target="sale">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r5" value="1 to 1..* (ON DELETE CASCADE)" style="endArrow=ERmany;startArrow=ERone;endFill=0;startFill=0;" edge="1" parent="1" source="sale" target="line">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="r6" value="1 to 0..* (NO ACTION)" style="endArrow=ERmany;startArrow=ERone;endFill=0;startFill=0;" edge="1" parent="1" source="prod" target="line">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

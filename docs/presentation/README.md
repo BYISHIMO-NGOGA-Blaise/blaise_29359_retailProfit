@@ -1,16 +1,7 @@
-# Phase 0 presentation outline
+# Phase VII presentation
 
-Proposed 10–12 slide structure for presenting the project, from its motivation and research gap to the planned database, implementation approach, and expected results.
+The editable [10-slide presentation draft](I_29359_Blaise_RetailProfit_presentation.pptx) summarizes the implemented Oracle solution, its security controls, current SQL results, and future work.
 
-1. **Title** — Project title, student name and ID, course, instructor, and GitHub link.
-2. **Background and problem** — Why retailers need to monitor sales and gross profitability across branches and product lines.
-3. **Motivation** — Why this problem is relevant and why transaction-level analysis is useful.
-4. **Objectives** — One main objective and at least three specific objectives from the proposal.
-5. **Research and gap** — Findings from the two research papers and how the project differs from existing analytics systems.
-6. **Data source** — Kaggle link and Apache 2.0 license; downloaded CSV (140,285 bytes, 1,000 rows, and 17 fields); dataset fields and sample records.
-7. **Proposed solution and innovation** — Oracle 21c, PL/SQL, and a Power BI dashboard connected to Oracle.
-8. **Planned database** — Planned tables and relationships: branch/product/payment/customer-type dimensions, sale, sale line, and audit log.
-9. **PL/SQL approach** — Where procedures, functions, packages, triggers, cursors, and exceptions will be used.
-10. **Expected results** — Validated sales data and interactive comparisons of sales and gross-income amounts.
-11. **Limitations and future work** — Small Myanmar sample; no stock-on-hand or explicit discount fields; possible future use of a richer local dataset.
-12. **References** — APA references from the [research log](../research/research_log.md).
+**Status: draft, not submission-ready.** One branch/product-line chart has been captured, but the Oracle connection and refresh are not verified and the full dashboard is unfinished. Build and test using the read-only BI role, then check all figures against the local PDB before presenting.
+
+The deck follows the required filename pattern: `GrpName_StudentId_FirstName_ProjectName_presentation.pptx`.
