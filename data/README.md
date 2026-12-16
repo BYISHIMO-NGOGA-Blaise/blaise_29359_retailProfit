@@ -1,6 +1,6 @@
 # Data
 
-The downloaded source file is [SuperMarket Analysis.csv](SuperMarket%20Analysis.csv). It contains 1,000 rows and 17 columns (140,285 bytes) and comes from Fares Ashraf's [Supermarket Sales Dataset on Kaggle](https://www.kaggle.com/datasets/faresashraf1001/supermarket-sales), Version 2. The dataset listing describes transaction-level sales from a supermarket chain in Myanmar, including branch, product line, quantity, unit price, total, cost of goods sold, and gross income.
+The downloaded source file is kept unchanged in [data/raw/SuperMarket Analysis.csv](raw/SuperMarket%20Analysis.csv), with profiling and quality notes in the [dataset card](dataset_card.md). It contains 1,000 rows and 17 columns (140,285 bytes) and comes from Fares Ashraf's [Supermarket Sales Dataset on Kaggle](https://www.kaggle.com/datasets/faresashraf1001/supermarket-sales), Version 2. The dataset listing describes transaction-level sales from a supermarket chain in Myanmar, including branch, product line, quantity, unit price, total, cost of goods sold, and gross income.
 
 The original CSV is kept unchanged. Use a separate cleaned copy for preparation and loading. Before loading into Oracle, check the row count, duplicate invoice IDs, data types, and calculations.
 

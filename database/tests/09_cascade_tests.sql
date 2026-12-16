@@ -8,6 +8,34 @@
 
 -- Connect to PDB i_29359_blaise_retail_db before running (SYSDBA: ALTER SESSION SET CONTAINER = i_29359_blaise_retail_db;).
 ALTER SESSION SET CURRENT_SCHEMA = blaise_admin;
+SET SERVEROUTPUT ON;
+
+-- Disable the weekday/holiday rule only for this test date.
+-- Restore package state at the end so subsequent exercises are unaffected.
+BEGIN
+  FOR r IN (
+    SELECT 1
+    FROM user_objects
+    WHERE object_name = 'PKG_SECURITY_RULES'
+      AND object_type = 'PACKAGE'
+      AND status = 'VALID'
+  ) LOOP
+    EXECUTE IMMEDIATE q'[
+      BEGIN
+        pkg_security_rules.g_base_date := DATE '2026-06-10';
+        pkg_security_rules.g_test_date := DATE '2026-07-11';
+      END;
+    ]';
+    EXIT;
+  END LOOP;
+END;
+/
+
+-- Remove leftovers from an earlier interrupted retake.
+DELETE FROM sale_line WHERE sale_id = 'CASCADE-001';
+DELETE FROM sale WHERE sale_id IN ('CASCADE-001', 'SETNULL-001');
+DELETE FROM payment_method WHERE payment_method_name = '__TEST_PAY__';
+COMMIT;
 
 SAVEPOINT before_cascade_tests;
 
@@ -29,21 +57,35 @@ END;
 /
 
 PROMPT === Before delete: sale and sale_line exist ===
-SELECT sale_id, payment_method_id FROM sale WHERE sale_id='CASCADE-001';
-SELECT sale_line_id, sale_id FROM sale_line WHERE sale_id='CASCADE-001';
+SELECT SYS_CONTEXT('USERENV','CON_NAME') AS pdb_name, sale_id, payment_method_id
+FROM sale WHERE sale_id='CASCADE-001';
+SELECT SYS_CONTEXT('USERENV','CON_NAME') AS pdb_name, sale_line_id, sale_id
+FROM sale_line WHERE sale_id='CASCADE-001';
 
 PROMPT === ON DELETE CASCADE: delete SALE parent -> child SALE_LINE auto-deleted ===
 DELETE FROM sale WHERE sale_id='CASCADE-001';
-SELECT COUNT(*) AS sale_line_rows_after_cascade FROM sale_line WHERE sale_id='CASCADE-001'; -- expect 0
+SELECT SYS_CONTEXT('USERENV','CON_NAME') AS pdb_name,
+       result.sale_line_rows_after_cascade
+FROM (
+  SELECT COUNT(*) AS sale_line_rows_after_cascade
+  FROM sale_line WHERE sale_id='CASCADE-001'
+) result; -- expect 0
 
 PROMPT === ON DELETE SET NULL: delete PAYMENT_METHOD parent -> SALE.payment_method_id becomes NULL ===
 INSERT INTO sale (sale_id,sale_date,sale_time,branch_id,customer_type_id,gender,payment_method_id,rating,sale_status)
-SELECT 'SETNULL-001', DATE '2019-01-01','11:10:00', MIN(branch_id), MIN(customer_type_id), 'Female',
-       (SELECT payment_method_id FROM payment_method WHERE payment_method_name='__TEST_PAY__'), 6.0, 'ACTIVE'
-FROM branch;
-SELECT sale_id, payment_method_id FROM sale WHERE sale_id='SETNULL-001'; -- shows value
+SELECT 'SETNULL-001', DATE '2019-01-01','11:10:00',
+       (SELECT MIN(branch_id) FROM branch),
+       (SELECT MIN(customer_type_id) FROM customer_type),
+       'Female',
+       (SELECT payment_method_id FROM payment_method WHERE payment_method_name='__TEST_PAY__'),
+       6.0, 'ACTIVE'
+FROM dual;
+SELECT SYS_CONTEXT('USERENV','CON_NAME') AS pdb_name, sale_id, payment_method_id
+FROM sale WHERE sale_id='SETNULL-001'; -- shows value
 DELETE FROM payment_method WHERE payment_method_name='__TEST_PAY__';
-SELECT sale_id, payment_method_id AS payment_method_id_after_set_null FROM sale WHERE sale_id='SETNULL-001'; -- expect NULL
+SELECT SYS_CONTEXT('USERENV','CON_NAME') AS pdb_name,
+       sale_id, payment_method_id AS payment_method_id_after_set_null
+FROM sale WHERE sale_id='SETNULL-001'; -- expect NULL
 
 PROMPT === NO ACTION: delete parent BRANCH referenced by SALE -> rejected ===
 DECLARE
@@ -58,6 +100,7 @@ BEGIN
   EXCEPTION
     WHEN OTHERS THEN
       IF SQLCODE = -2292 THEN
+        DBMS_OUTPUT.PUT_LINE('PDB_NAME=' || SYS_CONTEXT('USERENV','CON_NAME'));
         DBMS_OUTPUT.PUT_LINE('Expected NO ACTION error: '||SQLERRM);
       ELSE
         RAISE;
@@ -67,6 +110,24 @@ END;
 /
 
 ROLLBACK TO before_cascade_tests;
+BEGIN
+  FOR r IN (
+    SELECT 1
+    FROM user_objects
+    WHERE object_name = 'PKG_SECURITY_RULES'
+      AND object_type = 'PACKAGE'
+      AND status = 'VALID'
+  ) LOOP
+    EXECUTE IMMEDIATE q'[
+      BEGIN
+        pkg_security_rules.g_test_date := NULL;
+        pkg_security_rules.g_base_date := NULL;
+      END;
+    ]';
+    EXIT;
+  END LOOP;
+END;
+/
 
 PROMPT === Key update handling in Oracle (ON UPDATE CASCADE not supported) ===
 -- Oracle does not support ON UPDATE CASCADE. For a surrogate key (e.g., city_id identity),

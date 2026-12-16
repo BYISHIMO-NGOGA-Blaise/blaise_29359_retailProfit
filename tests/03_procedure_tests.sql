@@ -8,8 +8,36 @@
 
 SET SERVEROUTPUT ON;
 SELECT SYS_CONTEXT('USERENV','CON_NAME') AS pdb_name FROM dual;
+BEGIN
+  DBMS_OUTPUT.PUT_LINE('PDB_NAME=' || SYS_CONTEXT('USERENV','CON_NAME'));
+END;
+/
+
+-- Use a simulated allowed weekend for all transaction-test DML.
+BEGIN
+  FOR r IN (
+    SELECT 1
+    FROM user_objects
+    WHERE object_name = 'PKG_SECURITY_RULES'
+      AND object_type = 'PACKAGE'
+      AND status = 'VALID'
+  ) LOOP
+    EXECUTE IMMEDIATE q'[
+      BEGIN
+        pkg_security_rules.g_base_date := DATE '2026-06-10';
+        pkg_security_rules.g_test_date := DATE '2026-07-11';
+      END;
+    ]';
+    EXIT;
+  END LOOP;
+END;
+/
 
 PROMPT === PRC_REGISTER_SALE: NORMAL ===
+BEGIN
+  DBMS_OUTPUT.PUT_LINE('PDB_NAME=' || SYS_CONTEXT('USERENV','CON_NAME'));
+END;
+/
 DECLARE
   v_line_id sale_line.sale_line_id%TYPE;
   v_msg VARCHAR2(4000);
@@ -89,6 +117,10 @@ END;
 /
 
 PROMPT === PRC_UPDATE_SALE_STATUS ===
+BEGIN
+  DBMS_OUTPUT.PUT_LINE('PDB_NAME=' || SYS_CONTEXT('USERENV','CON_NAME'));
+END;
+/
 DECLARE
   v_old sale.sale_status%TYPE;
   v_msg VARCHAR2(4000);
@@ -108,6 +140,10 @@ END;
 /
 
 PROMPT === PRC_SYNC_PRODUCT_LINE ===
+BEGIN
+  DBMS_OUTPUT.PUT_LINE('PDB_NAME=' || SYS_CONTEXT('USERENV','CON_NAME'));
+END;
+/
 DECLARE
   v_id product_line.product_line_id%TYPE := NULL;
   v_msg VARCHAR2(4000);
@@ -127,11 +163,35 @@ END;
 /
 
 PROMPT === PRC_BULK_CHECK_SALES ===
+BEGIN
+  DBMS_OUTPUT.PUT_LINE('PDB_NAME=' || SYS_CONTEXT('USERENV','CON_NAME'));
+END;
+/
 DECLARE
   v_checked PLS_INTEGER; v_flagged PLS_INTEGER; v_msg VARCHAR2(4000);
 BEGIN
   prc_bulk_check_sales(100, v_checked, v_flagged, v_msg);
   DBMS_OUTPUT.PUT_LINE('NORMAL msg='||v_msg||' expected=Bulk check complete');
   ROLLBACK; -- remove test log rows
+END;
+/
+
+PROMPT === Restore real restriction-date behavior ===
+BEGIN
+  FOR r IN (
+    SELECT 1
+    FROM user_objects
+    WHERE object_name = 'PKG_SECURITY_RULES'
+      AND object_type = 'PACKAGE'
+      AND status = 'VALID'
+  ) LOOP
+    EXECUTE IMMEDIATE q'[
+      BEGIN
+        pkg_security_rules.g_test_date := NULL;
+        pkg_security_rules.g_base_date := NULL;
+      END;
+    ]';
+    EXIT;
+  END LOOP;
 END;
 /

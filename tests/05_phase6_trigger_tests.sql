@@ -8,6 +8,10 @@
 
 SET SERVEROUTPUT ON;
 SELECT SYS_CONTEXT('USERENV','CON_NAME') AS pdb_name FROM dual;
+BEGIN
+  DBMS_OUTPUT.PUT_LINE('PDB_NAME=' || SYS_CONTEXT('USERENV','CON_NAME'));
+END;
+/
 
 PROMPT === Preflight: Phase IV data, July holiday, and enabled triggers ===
 DECLARE
@@ -55,6 +59,7 @@ SELECT COUNT(*) AS audit_rows_before FROM audit_log;
 
 PROMPT === 1) WEEKDAY DENIED (Monday) ===
 BEGIN
+  DBMS_OUTPUT.PUT_LINE('PDB_NAME=' || SYS_CONTEXT('USERENV','CON_NAME'));
   pkg_security_rules.g_base_date := DATE '2026-06-10';
   pkg_security_rules.g_test_date := DATE '2026-07-06'; -- Monday
   IF fn_is_restricted_day() != 'WEEKDAY' THEN
@@ -104,6 +109,7 @@ END;
 
 PROMPT === 2) WEEKEND ALLOWED (Saturday) ===
 BEGIN
+  DBMS_OUTPUT.PUT_LINE('PDB_NAME=' || SYS_CONTEXT('USERENV','CON_NAME'));
   pkg_security_rules.g_base_date := DATE '2026-06-10';
   pkg_security_rules.g_test_date := DATE '2026-07-11'; -- Saturday
   IF fn_is_restricted_day() != 'ALLOWED' THEN
@@ -128,6 +134,7 @@ END;
 
 PROMPT === 3) UPCOMING-MONTH HOLIDAY DENIED (Saturday holiday) ===
 BEGIN
+  DBMS_OUTPUT.PUT_LINE('PDB_NAME=' || SYS_CONTEXT('USERENV','CON_NAME'));
   pkg_security_rules.g_base_date := DATE '2026-06-10'; -- upcoming month = July 2026
   pkg_security_rules.g_test_date := DATE '2026-07-04'; -- holiday in upcoming month
   IF fn_is_restricted_day() != 'HOLIDAY' THEN
@@ -159,6 +166,7 @@ END;
 /
 
 PROMPT === Audit log evidence ===
-SELECT audit_id, db_user, table_name, operation, result_status, SUBSTR(reason,1,90) AS reason
+SELECT SYS_CONTEXT('USERENV','CON_NAME') AS pdb_name,
+       audit_id, db_user, table_name, operation, result_status, SUBSTR(reason,1,90) AS reason
 FROM audit_log
 ORDER BY audit_id DESC FETCH FIRST 20 ROWS ONLY;

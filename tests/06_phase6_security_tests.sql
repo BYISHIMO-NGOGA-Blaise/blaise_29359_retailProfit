@@ -8,6 +8,10 @@
 
 SET SERVEROUTPUT ON;
 SELECT SYS_CONTEXT('USERENV','CON_NAME') AS pdb_name FROM dual;
+BEGIN
+  DBMS_OUTPUT.PUT_LINE('PDB_NAME=' || SYS_CONTEXT('USERENV','CON_NAME'));
+END;
+/
 
 PROMPT === SQL injection string is treated as a literal branch name ===
 DECLARE
@@ -24,16 +28,28 @@ END;
 /
 
 PROMPT === Access control ===
-SELECT role, privilege
+SELECT SYS_CONTEXT('USERENV','CON_NAME') AS pdb_name, role, privilege
 FROM role_sys_privs
 WHERE role IN ('RETAIL_APP_ROLE', 'RETAIL_BI_ROLE')
 ORDER BY privilege;
 
-SELECT grantee, table_name, privilege
+SELECT SYS_CONTEXT('USERENV','CON_NAME') AS pdb_name, grantee, table_name, privilege
 FROM user_tab_privs_made
 WHERE grantee IN ('RETAIL_APP_ROLE', 'RETAIL_BI_ROLE')
 ORDER BY table_name, privilege;
 
 -- Connect separately as RETAIL_AUDITOR (created locally with a private password)
--- and run: SELECT * FROM blaise_admin.sale;
--- The query must fail because RETAIL_AUDITOR has no SALE object privileges.
+-- and run this block to capture the PDB and expected privilege error together:
+-- SET SERVEROUTPUT ON;
+-- DECLARE
+--   v_count NUMBER;
+-- BEGIN
+--   DBMS_OUTPUT.PUT_LINE('PDB_NAME=' || SYS_CONTEXT('USERENV','CON_NAME'));
+--   BEGIN
+--     EXECUTE IMMEDIATE 'SELECT COUNT(*) FROM blaise_admin.sale' INTO v_count;
+--     DBMS_OUTPUT.PUT_LINE('UNEXPECTED: RETAIL_AUDITOR can read SALE');
+--   EXCEPTION WHEN OTHERS THEN
+--     DBMS_OUTPUT.PUT_LINE('EXPECTED ACCESS DENIED: ' || SQLERRM);
+--   END;
+-- END;
+-- /

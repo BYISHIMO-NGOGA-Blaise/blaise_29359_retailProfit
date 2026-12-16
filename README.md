@@ -8,6 +8,43 @@
 **PDB:** `i_29359_blaise_retail_db`
 **Repository:** [BYISHIMO-NGOGA-Blaise/blaise_29359_retailProfit](https://github.com/BYISHIMO-NGOGA-Blaise/blaise_29359_retailProfit)
 
+## Project status
+
+The repository includes scripts for the Oracle schema, data loading, PL/SQL routines, analytics, trigger-based auditing, and tests. Run them against the project PDB to verify database behavior. Current submission gaps:
+
+- The Power BI report has visual previews, but its Oracle connection and refresh are not verified; no `.pbix` file is included.
+- SQL Trace has a setup script, but TKPROF output and measured comparisons are not included.
+- The Phase VI PDF export is pending.
+- Some test evidence still needs retaking. See the [evidence checklist](screenshots/README.md) for the exact results required and their current status.
+
+## Phase status
+
+| Phase | Main artifact(s) in repo | Status |
+|---|---|---|
+| 0 | [Proposal](docs/proposal/phase0_proposal.md), [research log](docs/research/research_log.md), [registration row](docs/proposal/registration_row.md) | Present |
+| 1 | [BPM diagram PDF](docs/design/business_process_diagram.pdf), [Lucidchart link](https://lucid.app/lucidchart/1e3c6019-2c9b-4b33-b22e-f6970620da7a/edit?viewport_loc=-29807%2C-254574%2C1968%2C1010%2C0_0&invitationId=inv_77917777-00f2-4f71-9d9d-9014f0ebc975) | Present (verify public access) |
+| 2 | [Normalization](docs/design/normalization.md), [data dictionary](docs/design/data_dictionary.md), [dataset card](data/dataset_card.md) | Present |
+| 3 | [PDB setup scripts](database/setup/), setup/evidence screenshots | Present |
+| 4 | [DDL/DML/validation scripts](database/), [ERD](docs/design/erd.png), load/constraint evidence | Present; some evidence retakes pending |
+| 5 | [PL/SQL procedures/functions/package/analytics](plsql/), [tests](tests/) | Present; procedure-test evidence incomplete |
+| 6 | [Triggers/security scripts](plsql/triggers/), [Phase VI report](docs/phase6_report.md), [trace setup](trace/01_trace_setup_and_runs.sql) | Present; TKPROF/PDF/auditor evidence pending |
+| 7 | [Pipeline](docs/pipeline/data_pipeline.png), [innovation](innovation/README.md), [presentation draft](docs/presentation/I_29359_Blaise_RetailProfit_presentation.pptx) | Draft/partial; live Power BI not verified |
+
+## Course phase briefs
+
+These eight PDFs at the repository root are the course assignment briefs, not completed student phase reports. They are kept as project references:
+
+| Phase | Document |
+|---|---|
+| 0 | [Research and Proposal](Phase0_Research_and_Proposal.pdf) |
+| 1 | [Business Process Modeling](Phase1_Business_Process_Modeling.pdf) |
+| 2 | [Data Sourcing and Normalization](Phase2_Data_Sourcing_and_Normalization.pdf) |
+| 3 | [Database Creation](Phase3_Database_Creation.pdf) |
+| 4 | [Tables and Data Loading](Phase4_Tables_and_Data_Loading.pdf) |
+| 5 | [PL/SQL Development](Phase5_PLSQL_Development.pdf) |
+| 6 | [Advanced Programming and Auditing](Phase6_Advanced_Programming_and_Auditing.pdf) |
+| 7 | [Documentation, Innovation, and Presentation](Phase7_Documentation_Innovation_and_Presentation.pdf) |
+
 ## Problem and objectives
 
 Retail managers need a dependable way to compare sales and gross income across branches, product lines, and dates. This project organizes transaction data in Oracle, validates business rules with SQL and PL/SQL, and prepares profitability information for review.
@@ -23,17 +60,22 @@ Retail managers need a dependable way to compare sales and gross income across b
 
 ## Data source
 
-The project uses Fares Ashraf's *Supermarket Sales Dataset* (Version 2), from Kaggle. It is licensed under Apache 2.0 and contains 1,000 rows, 17 columns, and 140,285 bytes. The source CSV is in [data/raw/](data/raw/SuperMarket%20Analysis.csv); profiling and quality notes are in the [dataset card](data/dataset_card.md).
+The project uses Fares Ashraf's *Supermarket Sales Dataset* (Version 2), from Kaggle. It is licensed under Apache 2.0 and contains 1,000 rows, 17 columns, and 140,285 bytes. The [raw CSV](data/raw/SuperMarket%20Analysis.csv) is kept unchanged; profiling and quality notes are in the [dataset card](data/dataset_card.md).
 
 Dataset: [https://www.kaggle.com/datasets/faresashraf1001/supermarket-sales](https://www.kaggle.com/datasets/faresashraf1001/supermarket-sales)
 
-## Business process
+## Phase I – Business Process Modeling
 
-The process model was made in Lucidchart. [Open the published Phase I diagram](https://lucid.app/lucidchart/1e3c6019-2c9b-4b33-b22e-f6970620da7a/edit?viewport_loc=-29807%2C-254574%2C1968%2C1010%2C0_0&invitationId=inv_77917777-00f2-4f71-9d9d-9014f0ebc975). Confirm that the link opens for the examiner without requiring the author's login before submission.
+The modeled process is the retail sale-to-profitability workflow: a customer purchase is recorded at a branch (product line, quantity, unit price, payment method, and customer type), the transaction is validated and stored, and management later reviews aggregated sales and gross income by branch, product line, and date.
+
+- **Modeling tool:** Lucidchart (BPMN/UML swimlane diagram).
+- **Published diagram:** [Open the Phase I business process diagram](https://lucid.app/lucidchart/1e3c6019-2c9b-4b33-b22e-f6970620da7a/edit?viewport_loc=-29807%2C-254574%2C1968%2C1010%2C0_0&invitationId=inv_77917777-00f2-4f71-9d9d-9014f0ebc975). Confirm that the link opens for the examiner before submission.
+- **Local diagram export:** [docs/design/business_process_diagram.pdf](docs/design/business_process_diagram.pdf).
+- **Supporting explanation:** A separate business-process explanation PDF is not currently included. Test the Lucidchart link in a private browser window before submission.
 
 ## Database design
 
-The final design separates cities, branches, customer types, payment methods, and product lines from sales and sale lines. The ERD, including its editable source, is [docs/design/erd.png](docs/design/erd.png) and [docs/design/erd_phase4.drawio](docs/design/erd_phase4.drawio). The [data dictionary](docs/design/data_dictionary.md) documents columns, keys, normalization, constraints, and foreign-key delete rules. See [docs/design/normalization.md](docs/design/normalization.md) for the UNF-to-3NF reasoning.
+The final design separates cities, branches, customer types, payment methods, and product lines from sales and sale lines. The ERD, including its editable source, is [docs/design/erd.png](docs/design/erd.png) and [docs/design/erd_phase4.drawio](docs/design/erd_phase4.drawio). The [data dictionary](docs/design/data_dictionary.md) documents columns, keys, normalization, constraints, and foreign-key delete rules. See [docs/design/normalization.md](docs/design/normalization.md) for the UNF-to-3NF reasoning. The physical dictionary includes `STG_SUPERMARKET_SALES`, but the ERD shows only the seven final business tables; reconcile this before submission if the staging table is expected in the Phase IV ERD.
 
 ## How to run
 
@@ -86,7 +128,7 @@ The SQL Trace script is `trace/01_trace_setup_and_runs.sql`. The TKPROF output f
 
 ### 7. Innovation status
 
-The chosen innovation is a Power BI dashboard connected to Oracle. Power BI Desktop is installed, and one branch/product-line chart screenshot has been captured. The Oracle connection, refresh, and complete dashboard have **not** been verified. See [innovation/README.md](innovation/README.md) for the connection and report-building steps. Do not describe the dashboard as live until you have connected and tested it yourself.
+The planned innovation is a Power BI dashboard connected to Oracle views. Three chart screenshots and a partial multi-visual report-page preview have been captured, but they do not prove an Oracle connection or refresh. The complete live report and `.pbix` file are not yet available. See [innovation/README.md](innovation/README.md) for setup and verification steps; do not describe the dashboard as live until it has been tested.
 
 ### 8. Presentation draft
 
@@ -100,23 +142,23 @@ Phase VI applies weekday/upcoming-month holiday rules across the seven business 
 
 ## Data pipeline
 
-The eight-stage diagram is available as a [PNG preview](docs/pipeline/data_pipeline.png), a [Lucidchart view link](https://lucid.app/lucidchart/db1479f6-1a75-4e5e-9b33-5c66ad395392/view?referringApp=visual+studio+code), and an [edit link](https://lucid.app/lucidchart/db1479f6-1a75-4e5e-9b33-5c66ad395392/edit?referringApp=visual+studio+code). It traces the Kaggle CSV through quality checks, normalization, PDB setup, staging/cleaning/loading, PL/SQL, security/auditing, planned Power BI, and current SQL-based results. The innovation stage is explicitly marked pending. Confirm the examiner has view access to the Lucidchart document.
+The eight-stage diagram is available as a [PNG preview](docs/pipeline/data_pipeline.png) and an [editable Lucidchart data-pipeline diagram](https://lucid.app/lucidchart/db1479f6-1a75-4e5e-9b33-5c66ad395392/edit?viewport_loc=-6%2C100%2C1509%2C774%2Cpage1&invitationId=inv_40cae8b7-81b2-41d1-ad98-3f6c24bb2421). It traces the Kaggle CSV through quality checks, normalization, PDB setup, staging/cleaning/loading, PL/SQL, security/auditing, planned Power BI, and current SQL-based results. The Power BI stage remains pending.
 
 ## Challenges and future work
 
 The source stores dates, times, and numeric measures as text; these are staged as text, checked, and converted during final loading. Normalizing lookup values required separating repeated branch, city, customer, payment, and product-line attributes. Oracle-specific challenges included PDB-scoped setup, NLS-sensitive conversions, trigger date testing, and preserving denied-attempt audit entries after the business transaction is rejected.
 
-Next, build and test the live Power BI connection using a read-only account, add genuine dashboard screenshots, and record the Power BI version. Also complete the separate clerk/auditor access test, produce both TKPROF outputs and measurements, and regenerate the Phase VI PDF with evidence. Longer term, a richer local retailer dataset with inventory and discount fields would enable stock and discount analysis that the current sample cannot support.
+Next, complete the remaining evidence items listed in [screenshots/README.md](screenshots/README.md), including the Phase IV index-plan comparison and referential-action retakes, remaining Phase V procedure-test output, and Phase VI security evidence, TKPROF measurements, and PDF report. Then test Power BI refresh with a read-only account, capture the complete live report page, and record the Power BI version. Longer term, a richer local retailer dataset with inventory and discount fields would enable stock and discount analysis that the current sample cannot support.
 
 ## Repository map
 
 - `data/` — raw dataset and dataset card.
 - `database/` — PDB setup, schema DDL, loading, and validation scripts.
-- `docs/` — proposal, research, process-model link, design, pipeline, presentation, and Phase VI report.
+- `docs/` — proposal, research, Phase I diagram export, design, pipeline, presentation, and the Phase VI report (Markdown only; the required `phase6_report.pdf` export is pending).
 - `plsql/` — procedures, functions, package, triggers, and analytics.
-- `queries/`, `tests/`, `trace/` — analysis, test scripts, and performance-trace workflow.
-- `innovation/` — Power BI connection plan; live report and screenshots remain to be added.
-- `screenshots/` — evidence captured from local Oracle runs.
+- `queries/`, `tests/`, `trace/` — analysis, test scripts, and the performance-trace workflow (TKPROF output files still need to be generated).
+- `innovation/` — Power BI connection plan and chart screenshots; the `.pbix` report and live-connection evidence are still missing.
+- `screenshots/` — Oracle test evidence and a partial Power BI report-page preview.
 
 ## References
 

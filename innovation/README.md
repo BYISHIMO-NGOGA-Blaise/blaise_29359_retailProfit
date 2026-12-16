@@ -1,6 +1,6 @@
 # Phase VII innovation: Power BI dashboard
 
-**Status: Power BI Desktop is installed from the Microsoft Store and one branch/product-line sales chart has been captured.** The screenshot does not prove its data source. The Power BI version, Oracle connection, refresh, and complete dashboard are not yet verified. Save the `.pbix` file locally and capture the finished report after testing against the local Oracle PDB.
+**Status: Power BI Desktop is installed from the Microsoft Store, and three individual visuals plus a multi-visual report-page preview have been captured.** The screenshots do not prove their data source or the Oracle connection. The Power BI version, Oracle refresh, and complete dashboard are not yet verified. Save the `.pbix` file locally and capture the finished report after testing against the local Oracle PDB.
 
 ## Planned dashboard
 
@@ -39,15 +39,21 @@ To add a field, select the visual and drag the field from the Data pane into the
 
 Refresh the report and compare totals with Oracle queries in `queries/test_queries.sql`. Test weekday DML denial separately in SQL Developer; the dashboard is read-only and must not bypass Phase VI triggers. Save the report locally (for example, `innovation/RetailProfit.pbix`), capture genuine screenshots under `innovation/screenshots/`, and record the version and verification date below.
 
-### Screenshot captured so far
+### Screenshots and report-page preview
 
 [07_sales_by_branch_product_line.png](screenshots/07_sales_by_branch_product_line.png) shows a clustered-column chart of total sales by branch and product line. Rename the visual title in Power BI to **Sales by Branch and Product Line**. This cropped chart alone does not verify the Oracle connection or show a complete dashboard.
+
+[08_sales_by_branch.png](screenshots/08_sales_by_branch.png) shows a pie chart of total sales by branch. It provides additional visual evidence for Giza, Alex, and Cairo sales share, but it also does not verify the Oracle connection or refresh and should not be presented as a complete dashboard.
+
+[09_gross_income_by_branch.png](screenshots/09_gross_income_by_branch.png) shows a doughnut chart of summed total gross income by branch. The captured values show Giza at 5.27K, Alex at 5.06K, and Cairo at 5.06K, totaling 15.38K. This visual is additional evidence only and does not verify the Oracle connection or refresh.
+
+[phase7_powerbi_report_preview.png](../screenshots/phase7_powerbi_report_preview.png) shows several visuals on a Power BI report page. It is a useful layout preview, but the capture is partial and does not verify the Oracle data source or refresh.
 
 ## Verification record
 
 - Power BI Desktop version: **installed from Microsoft Store; version not yet recorded**
 - Oracle connection and refresh: **not yet verified**
 - Report file: **not present in the workspace**
-- Screenshots: **one chart captured; complete dashboard evidence still needed**
+- Screenshots: **three charts and one partial report-page preview captured; live connection and complete dashboard evidence still needed**
 
 Do not mark this innovation complete until the report refreshes from the local PDB and the live demonstration succeeds.

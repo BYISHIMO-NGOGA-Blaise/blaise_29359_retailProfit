@@ -19,8 +19,10 @@
 4. `04_archive_log.sql` — shows archive log mode + required CDB-scope explanation. ARCHIVELOG change is local-only/manual (shutdown/mount/alter/open) if needed.
 5. `05_verify.sql` — spools verification to `screenshots/phase3_verification.txt`.
 
-## Evidence to capture (screenshots/)
-- `01_admin_connection.png`: SQL Developer connection as `blaise_admin` to PDB; run `SELECT SYS_CONTEXT('USERENV','CON_NAME') AS pdb_name, USER AS username FROM dual;`
-- `02_tablespaces.png`: EM Express `https://localhost:5559/em` (or SQL Developer DBA panel) showing PDB/user/tablespaces.
+## Evidence captured (screenshots/)
+- `01_pdb_creation.png`: the PDB shown open and read/write.
+- `02_admin_connection.png`: SQL Developer connection as `blaise_admin` to the PDB; run `SELECT SYS_CONTEXT('USERENV','CON_NAME') AS pdb_name, USER AS username FROM dual;`
+- `03_tablespaces.png`: `RETAIL_DATA`, `RETAIL_IDX`, and `RETAIL_TEMP` with their file names, sizes, autoextend settings, and maximum sizes.
 - `03_verification.png`: output of `05_verify.sql` showing PDB open, user defaults, tablespace sizes/autoextend/max, archive mode, HTTPS port.
+- `05_EOM.png`: EM Express `https://localhost:5559/em` (or SQL Developer DBA panel) showing PDB/user/tablespaces.
 - Keep PDB name, username, and date/time visible. No passwords, no other student's evidence.

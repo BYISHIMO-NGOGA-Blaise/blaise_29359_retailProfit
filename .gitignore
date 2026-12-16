@@ -7,6 +7,10 @@ __pycache__/
 Thumbs.db
 .DS_Store
 
-# Power BI backup / temporary files
+# Power BI local/temporary files
+*.pbix
 *.pbix.autosave
 *.pbit.autosave
+
+# Personal/local captures not part of submission
+WhatsApp*.jpeg

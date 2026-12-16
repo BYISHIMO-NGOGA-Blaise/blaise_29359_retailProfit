@@ -79,4 +79,4 @@ What worked well: autonomous audit logging made denied-attempt evidence reliable
 - [ ] SQL injection attempt fails / safe bind demo
 - [ ] User without privileges blocked
 
-The checked-in report PDF must be regenerated from this report after inserting the TKPROF measurements and adding genuine screenshots. No TKPROF outputs are currently in `trace/`, so performance measurements are still pending and must not be estimated.
+The required `docs/phase6_report.pdf` has not been generated yet. Export it from this report only after inserting the TKPROF measurements and adding genuine screenshots. No TKPROF outputs are currently in `trace/`, so performance measurements are still pending and must not be estimated.

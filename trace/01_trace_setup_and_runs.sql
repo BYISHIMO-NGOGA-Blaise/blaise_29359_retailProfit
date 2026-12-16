@@ -16,6 +16,11 @@ ALTER SESSION SET statistics_level = ALL;
 ALTER SESSION SET timed_statistics = TRUE;
 ALTER SESSION SET max_dump_file_size = UNLIMITED;
 ALTER SESSION SET tracefile_identifier = 'PH6_BLAISE';
+BEGIN
+  pkg_security_rules.g_base_date := DATE '2026-06-10';
+  pkg_security_rules.g_test_date := DATE '2026-07-11';
+END;
+/
 
 -- Transaction A: read-heavy report
 EXEC DBMS_SESSION.SESSION_TRACE_ENABLE(waits => TRUE, binds => FALSE);
@@ -36,6 +41,7 @@ BEGIN
   FROM branch,customer_type,payment_method;
   ROLLBACK;
   pkg_security_rules.g_test_date := NULL;
+  pkg_security_rules.g_base_date := NULL;
 END;
 /
 EXEC DBMS_SESSION.SESSION_TRACE_DISABLE;

@@ -8,6 +8,27 @@
 SET SERVEROUTPUT ON;
 SELECT SYS_CONTEXT('USERENV','CON_NAME') AS pdb_name FROM dual;
 
+-- Use an allowed simulated weekend for register/cancel test DML.
+BEGIN
+  DBMS_OUTPUT.PUT_LINE('PDB_NAME=' || SYS_CONTEXT('USERENV','CON_NAME'));
+  FOR r IN (
+    SELECT 1
+    FROM user_objects
+    WHERE object_name = 'PKG_SECURITY_RULES'
+      AND object_type = 'PACKAGE'
+      AND status = 'VALID'
+  ) LOOP
+    EXECUTE IMMEDIATE q'[
+      BEGIN
+        pkg_security_rules.g_base_date := DATE '2026-06-10';
+        pkg_security_rules.g_test_date := DATE '2026-07-11';
+      END;
+    ]';
+    EXIT;
+  END LOOP;
+END;
+/
+
 DECLARE
   v_status sale.sale_status%TYPE;
   v_id sale.sale_id%TYPE;
@@ -29,5 +50,24 @@ BEGIN
     7.5,'Health and beauty',50,1,2.5,52.5,50,2.5,v_line_id,v_msg);
   DBMS_OUTPUT.PUT_LINE('NORMAL register via package msg='||v_msg);
   ROLLBACK;
+END;
+/
+
+BEGIN
+  FOR r IN (
+    SELECT 1
+    FROM user_objects
+    WHERE object_name = 'PKG_SECURITY_RULES'
+      AND object_type = 'PACKAGE'
+      AND status = 'VALID'
+  ) LOOP
+    EXECUTE IMMEDIATE q'[
+      BEGIN
+        pkg_security_rules.g_test_date := NULL;
+        pkg_security_rules.g_base_date := NULL;
+      END;
+    ]';
+    EXIT;
+  END LOOP;
 END;
 /
